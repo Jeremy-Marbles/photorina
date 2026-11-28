@@ -210,11 +210,22 @@ int main(int argc, char** argv) {
                 )"sv;
 
                 toml::table testTable = toml::parse(tomlFile);
-                std::cout << testTable << std::endl;
+                //std::cout << testTable << std::endl;
 
-                if (testTable.contains("Camera")) {
-                    toml::array& cameraArray = *testTable["Camera"].as_array();
+                if (toml::array* cameraArray = testTable["Camera"].as_array()) {
+
+                    if (toml::table* brand = cameraArray->get_as<toml::table>(0)) {
+                        std::string_view cameraBrand = (*brand)["CameraBrand"].value<std::string_view>().value_or("");
+
+                        std::cout << cameraBrand << std::endl;
+                    }
+                    
+
+
+                    
                 }
+
+                    
                 break;
             }
         }
