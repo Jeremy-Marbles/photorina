@@ -2,6 +2,8 @@
 
 #include <iostream>
 #include <string>
+#include <sstream>
+#include <string_view>
 #include <cstdint>
 #include <filesystem>
 #include <system_error>

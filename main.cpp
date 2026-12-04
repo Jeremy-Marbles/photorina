@@ -210,18 +210,25 @@ int main(int argc, char** argv) {
                 )"sv;
 
                 toml::table testTable = toml::parse(tomlFile);
-                //std::cout << testTable << std::endl;
+                //std::cout << "Before modification: " << testTable << std::endl;
 
                 if (toml::array* cameraArray = testTable["Camera"].as_array()) {
+                    constexpr std::string_view cameraBrand = "Fujifilm";
+                    constexpr std::string_view cameraModel = "X-Pro 5";
 
-                    if (toml::table* brand = cameraArray->get_as<toml::table>(0)) {
-                        std::string_view cameraBrand = (*brand)["CameraBrand"].value<std::string_view>().value_or("");
-
-                        std::cout << cameraBrand << std::endl;
+                    for (auto it = cameraArray->begin(); it != cameraArray->end();) {
+                        const toml::table* camera = it->as_table();
+                        if (camera &&
+                            (*camera)["CameraBrand"].value<std::string_view>() == cameraBrand &&
+                            (*camera)["CameraModel"].value<std::string_view>() == cameraModel) {
+                            it = cameraArray->erase(it);
+                        } else {
+                            ++it;
+                        }
                     }
                     
-
-
+                    
+                    //std::cout << "After modification: " << testTable << std::endl;
                     
                 }
 
