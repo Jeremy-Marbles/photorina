@@ -137,6 +137,21 @@ int CLI_Parse(int argc, char** argv, inputStorage& storage) {
         return 5;
     }
 
+    if (argv[1] == std::string("-b")) {
+        storage.parsedArgv.push_back(argv[1]);
+
+        if (argc < 4) {
+            std::cerr << "Error: one or more values are missing:" << std::endl;
+            std::cerr << " " << std::endl;
+
+            return -1;
+        }
+
+        storage.parsedArgv.push_back(argv[2]);
+        storage.parsedArgv.push_back(argv[3]);
+        return 6;
+    }
+
     if (argv[1] == std::string ("-debug")) {
         storage.parsedArgv.push_back(argv[1]);
         return 100;
@@ -246,6 +261,17 @@ int main(int argc, char** argv) {
 
                 sortFile.setDestination(storage.parsedArgv[1]);
 
+                break;
+            }
+
+            case 6: {
+                std::filesystem::path newPath = storage.parsedArgv[1];
+                if (!std::filesystem::exists(newPath)) {
+                    throw std::runtime_error("The specified path does not exist.");
+                }
+
+                //sortFile.moveToDestination(storage.parsedArgv[1], storage.parsedArgv[2]);
+ 
                 break;
             }
 
