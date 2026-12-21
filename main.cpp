@@ -113,10 +113,36 @@ int CLI_Parse(int argc, char** argv, inputStorage& storage) {
         return 3;
     }
 
+    if (argv[1] == std::string("-sd")) {
+        storage.parsedArgv.push_back(argv[1]);
+
+        if (argc < 3) {
+            std::cerr << "Error: You must provide the subdirectory path after the -sd option." << std::endl;
+            return -1;
+        }
+
+        storage.parsedArgv.push_back(argv[2]);
+        return 4;
+    }
+
+    if (argv[1] == std::string("-sc")) {
+        storage.parsedArgv.push_back(argv[1]);
+
+        if (argc < 3) {
+            std::cerr << "Error: You must provide the camera name after the -sc option." << std::endl;
+            return -1;
+        }
+
+        storage.parsedArgv.push_back(argv[2]);
+        return 5;
+    }
+
     if (argv[1] == std::string ("-debug")) {
         storage.parsedArgv.push_back(argv[1]);
         return 100;
     }
+
+
 
     throw std::runtime_error("Unknown command. Use -h or --help for a list of options.");
 }
@@ -159,9 +185,11 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    if (settingFileValid) {
+    if (settingFileValid && parseReturn >= 0) {
         std::cout << "Input stored: " << storage.parsedArgv[0] << std::endl; 
         photo::photoSettings initPhotos;
+        photo::photoSort sortFile;
+
         switch (parseReturn) {
             
             case -1:
@@ -192,6 +220,31 @@ int main(int argc, char** argv) {
 
                 initPhotos.deleteCamera(storage.parsedArgv[1]);
 
+
+                break;
+            }
+
+            case 4: {
+                std::filesystem::path newPath = storage.parsedArgv[1];
+
+                if (!std::filesystem::exists(newPath)) {
+                    throw std::runtime_error("The specified path does not exist.");
+                }
+
+                std::cout << "The specified path exists: " << newPath << std::endl;
+
+                sortFile.setCWD(storage.parsedArgv[1]);
+
+                break;
+            }
+
+            case 5: {
+                std::filesystem::path newPath = storage.parsedArgv[1];
+                if (!std::filesystem::exists(newPath)) {
+                    throw std::runtime_error("The specified path does not exist.");
+                }
+
+                sortFile.setDestination(storage.parsedArgv[1]);
 
                 break;
             }
