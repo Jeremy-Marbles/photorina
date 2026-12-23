@@ -522,7 +522,7 @@ namespace photo {
         //make sure that strings add a double // when running command
         std::filesystem::path workDir = std::filesystem::path(working);
         std::filesystem::path destDir = std::filesystem::path(destination);
-    
+        //TODO: add queue-like system for handling multiple file moves concurrently
         if (!std::filesystem::exists(workDir)) {
             throw std::filesystem::filesystem_error("Working directory does not exist", workDir, std::make_error_code(std::errc::no_such_file_or_directory));
         } else if (!std::filesystem::exists(destDir)) {

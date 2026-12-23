@@ -66,7 +66,8 @@ void help(const char* programName) {
     std::cout << "  -sc <path>              Set source directory that contains current photos\n";
     std::cout << "  -b <source> <dest>      Move all files from source to destination\n";
     std::cout << "  -a                      Automatically move files from your settings\n";
-    std::cout << "  -setting                Print out the current settings\n";
+    std::cout << "  -md <id> <value>        Change metadata properties on settings\n";
+    std::cout << "  -setting                Print out the current settings\n";  //NOTE: implement last
 }
 
 //command line interface parsing basic algorithm
@@ -129,7 +130,7 @@ int CLI_Parse(int argc, char** argv, inputStorage& storage) {
         storage.parsedArgv.push_back(argv[1]);
 
         if (argc < 3) {
-            std::cerr << "Error: You must provide the camera name after the -sc option." << std::endl;
+            std::cerr << "Error: You must provide the subdirectory path after the -sc option." << std::endl;
             return -1;
         }
 
@@ -142,8 +143,14 @@ int CLI_Parse(int argc, char** argv, inputStorage& storage) {
 
         if (argc < 4) {
             std::cerr << "Error: one or more values are missing:" << std::endl;
-            std::cerr << " " << std::endl;
-
+            //determine which path input is missing below
+            if (argc < 3) {
+                std::cerr << "Path 1 (Source path) is missing." << std::endl; 
+                std::cerr << "Path 2 (Destination path) is missing." << std::endl;
+            }
+            else {
+                std::cerr << "Path 2 (Destination path) is missing." << std::endl;
+            }
             return -1;
         }
 
@@ -254,9 +261,9 @@ int main(int argc, char** argv) {
             }
 
             case 5: {
-                std::filesystem::path newPath = storage.parsedArgv[1];
+                std::filesystem::path newPath = storage.parsedArgv[1];    
                 if (!std::filesystem::exists(newPath)) {
-                    throw std::runtime_error("The specified path does not exist.");
+                    throw std::runtime_error("The specified path(s) does not exist.");
                 }
 
                 sortFile.setDestination(storage.parsedArgv[1]);
@@ -265,12 +272,13 @@ int main(int argc, char** argv) {
             }
 
             case 6: {
-                std::filesystem::path newPath = storage.parsedArgv[1];
-                if (!std::filesystem::exists(newPath)) {
-                    throw std::runtime_error("The specified path does not exist.");
+                std::filesystem::path pathA = storage.parsedArgv[1];    //source path
+                std::filesystem::path pathB = storage.parsedArgv[2];    //dest path
+                if (!std::filesystem::exists(pathA) || !std::filesystem::exists(pathB)) {
+                    throw std::runtime_error("The specified path(s) does not exist.");
                 }
 
-                //sortFile.moveToDestination(storage.parsedArgv[1], storage.parsedArgv[2]);
+                sortFile.moveToDestination(storage.parsedArgv[1], storage.parsedArgv[2]);
  
                 break;
             }
